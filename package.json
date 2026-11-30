@@ -1,0 +1,1 @@
+{"author":{"name":"AID-SIDE","url":"https://aid-side.com"},"description":"Duplicate any entry as a draft, with its fields, taxonomy terms and media references.","license":"MIT","name":"@aid-side.com/duplicate-entry","private":true,"scripts":{"build":"emdash-plugin build","test":"vitest run","typecheck":"tsc --noEmit","validate":"emdash-plugin validate"},"version":"0.1.0"}

@@ -1,0 +1,51 @@
+{
+  "$schema": "./node_modules/@emdash-cms/plugin-cli/schemas/emdash-plugin.schema.json",
+
+  "slug": "duplicate-entry",
+  // 発行者はDIDで固定する（ハンドルは所有者が変わり得るため公式推奨）。
+  "publisher": "did:plc:uia4nd7piwpl3uqczxxbio3f",
+  "license": "MIT",
+  "author": { "name": "AID-SIDE", "url": "https://aid-side.com" },
+  // security連絡先メールアドレス（2026-11-30決定。後から変更可）。
+  "security": { "email": "aid.side.contact@gmail.com" },
+
+  "name": "Duplicate Entry",
+  "description": "Duplicate any entry as a draft, with its fields, taxonomy terms and media references.",
+  "keywords": ["duplicate", "copy", "clone", "draft", "content"],
+
+  // content:write は content:read を、taxonomies:write は taxonomies:read を含む。
+  "capabilities": ["content:write", "taxonomies:write", "schema:read"],
+  "allowedHosts": [],
+  // 設定は ctx.settings を使うため、プラグイン用ストレージコレクションは持たない。
+  "storage": {},
+
+  "admin": {
+    "pages": [
+      { "path": "/duplicate", "label": "Duplicate Entry", "icon": "copy" },
+      { "path": "/settings", "label": "Duplicate Entry Settings", "icon": "settings" }
+    ],
+    "editorActions": [
+      {
+        "id": "duplicate-entry",
+        "label": "Duplicate entry",
+        "route": "editor/duplicate",
+        "placement": "overflow",
+        "confirm": {
+          "title": "Duplicate this entry?",
+          "text": "A copy will be created as a draft.",
+          "confirm": "Duplicate",
+          "deny": "Cancel"
+        }
+      }
+    ]
+  },
+
+  // TODO(要確認): 公開リポジトリ。候補 haradacreate-cloud はGitHub上に存在確認済み
+  // （2026-11-30確認。公開リポジトリ test が1件ある）。リポジトリ自体はまだ未作成の想定。
+  // リポジトリ名は 2026-11-30 にユーザーへ伝えた emdash-duplicate-entry に合わせた。
+  "repo": "https://github.com/haradacreate-cloud/emdash-duplicate-entry",
+  "release": {
+    // editorActions は @emdash-cms/admin 0.39.0 で追加。対応するEmDash本体の最小版は実装時に確定する。
+    "requires": { "env:emdash": ">=0.39.0" }
+  }
+}
