@@ -27,7 +27,7 @@ source, so it cannot collide.
 
 ### Not copied
 
-- Author and byline credits (the new draft belongs to you)
+- Author — the new draft has no author set (neither the source author nor the person duplicating is assigned; set it in the editor if needed)
 - Comments and revision history
 - Publication / scheduling dates
 
