@@ -1,5 +1,91 @@
 # Duplicate Entry
 
+（日本語版はこの前半、英語版は後半にあります / Japanese first, English below.）
+
+EmDash のエントリーを、フィールド・タクソノミー割当・メディア参照ごと、ワンクリックで**下書きとして**複製するプラグインです。
+
+発行者：[AID-SIDE](https://aid-side.com)（`@aid-side.com/duplicate-entry`）
+
+## できること
+
+- **エディターアクション（主な使い方）**：保存済みのエントリーを開き、エディターの「…」（オーバーフロー）メニューから **Duplicate entry（複製）** を選び、確認すると、複製された新しい下書きの画面に移動します。
+- **管理ページ**：サイドバーの **Duplicate Entry** を開き、コレクションを選んで、エントリー一覧から複製します（独立ページ `/duplicate`）。
+
+複製先は**常に下書きとして作成されます**。このプラグインは `content:publish` 権限をあえて要求していないため、公開状態のエントリーを作る手段を構造的に持ちません。スラッグは EmDash が生成し、複製元からはコピーされないので、衝突することもありません。
+
+### コピーされるもの
+
+- タイトル（設定で変更できる接尾辞付き。既定は `（コピー）`）
+- 本文、抜粋、カスタムフィールド
+- タクソノミー割当（タグ、カテゴリーなど）
+- メディア参照（参照先のメディア自体は共有され、複製はされません）
+- SEO メタデータ（コレクションで SEO が有効な場合）
+
+### コピーされないもの
+
+- 著者 — 新しい下書きには著者は設定されません（複製元の著者も、複製した人も割り当てられません。必要ならエディターで設定してください）
+- コメントとリビジョン履歴
+- 公開日時・予約日時
+
+### 制限とエラー時の挙動
+
+- 予約投稿（スケジュール済み）のエントリーは、このバージョンでは複製できません。エラーが表示されます。
+- 複製元が削除されている場合は、「複製元が見つかりません（削除された可能性があります）」というエラーになります。
+- エントリーに未保存の変更がある間（保存処理中）は、ホスト側でオーバーフローメニューのボタン自体が無効化され、複製は実行できません。先に保存してから複製してください。
+
+## 設定
+
+**Duplicate Entry Settings** で、タイトルの接尾辞を変更したり、タクソノミー・メディアフィールド・カスタムフィールドのコピーをオフにしたりできます。
+
+## 権限
+
+このプラグインが要求するのは、必要最小限の権限だけです。
+
+| 権限 | 理由 |
+| --- | --- |
+| `content:write` | 複製元を読み取り、下書きを作成する |
+| `taxonomies:write` | タクソノミー割当を読み取り、付け直す |
+| `schema:read` | コレクションの一覧と、タイトル／メディアフィールドの特定 |
+
+ネットワークアクセスなし、メディア自体へのアクセスなし、公開権限なし。
+
+## 開発
+
+```sh
+pnpm install
+pnpm run validate
+pnpm run typecheck
+pnpm run test
+pnpm run build
+```
+
+動作中の EmDash サイトで試す場合は、このディレクトリで `pnpm run dev`（保存時に再ビルド）を実行し、サイト側で `pnpm add file:../path/to/this` します。そのうえで `import duplicateEntry from "duplicate-entry"` として `emdash({ sandboxed: [duplicateEntry] })` に渡してください。
+
+`pnpm run test` はプラグインをビルドし、EmDash の本番サンドボックスラッパーとホストブリッジを使い、Worker Loader 経由でテストを実行します。
+
+## 公開
+
+```sh
+pnpm run login -- aid-side.com
+pnpm run publish          # 成果物をビルドして自分の PDS にアップロード
+```
+
+GitHub Actions から公開する場合は `pnpm run release:setup` を実行してください。Git リポジトリのルートに共有ワークフローが1つ作成されます。
+
+## バージョンの上げ方
+
+リリースを出すときは `package.json` の `version` を上げてください。スキャフォールドの `emdash-plugin.jsonc` にはあえて `version` を書かず、ビルドパイプラインが `package.json` から読むことで、単一の情報源にしています。破壊的変更は**メジャー**、ルートやフックの追加は**マイナー**、修正は**パッチ**を上げてください。
+
+マニフェストの `capabilities`、`allowedHosts`、`storage` を変更するときは、必ずバージョンを上げなければなりません。インストール済みのユーザーは旧来の信頼契約（トラストコントラクト）に同意しているため、バージョンを上げずに変更すると、新しい挙動が同意を経ずに入り込んでしまいます。
+
+## ライセンス
+
+MIT
+
+---
+
+# Duplicate Entry (English)
+
 Duplicate any EmDash entry as a **draft** — with its fields, taxonomy terms
 and media references — in one click.
 
@@ -32,6 +118,15 @@ source, so it cannot collide.
 - Publication / scheduling dates
 
 Scheduled entries cannot be duplicated in this version.
+
+### Limits and error behaviour
+
+- Scheduled entries cannot be duplicated in this version; an error is shown.
+- If the source entry has been deleted, duplication stops with a
+  "Source entry not found (it may have been deleted)" error.
+- While an entry has unsaved changes (a save is in flight), the host disables
+  the overflow-menu button itself, so duplication cannot run. Save the entry
+  first, then duplicate it.
 
 ## Settings
 
